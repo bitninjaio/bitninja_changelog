@@ -67,7 +67,7 @@ bitninja (3.17.15)
       - Parse the remaining OS, Docker and Kubernetes command output in a locale-independent way.
     * CLI
       - Make --reinstall-license-key safe: non-zero exit code on failure, escaped and validated key, keep app_id, and restore the previous license if the agent does not come back.
-    -- bitninja.IO team <packaging@bitninja.io> Tue, 24 Dec 2026
+    -- bitninja.IO team <packaging@bitninja.io> Tue, 24 Nov 2026
 bitninja (3.17.14)
     * WAF3
       - Fixed HTTP 502 on all sites after the transparent proxy fell back to DNAT mode (stale Transparent WAF Pro config was re-exported after the HTTP/3 probe).
