@@ -2,6 +2,72 @@
 
 # When adding an entry to the changelog, it should follow the established format.
 # Any commented lines will be ignored when generating the changelog for the package.
+bitninja (3.17.16)
+    * WAF3
+      - Ship WAF3 1.1.8, with a Caddy/certmagic fix that prevents a cache lock leak from hanging reloads and TLS handshakes.
+      - Send the resolved client IP in the X-Forwarded-For header in both proxy modes, including IPv6 clients behind an IPv4 CDN edge, and fix X-Real-IP in DNAT mode so it is no longer a literal placeholder.
+      - Always let Caddy serve the BitNinja server unavailable (BSU) page when the backend returns 5xx (nginx no longer serves its own 50x), and include the count in the firewall report.
+      - Always include a catch-all Caddy TLS automation policy so a reload cannot hang TLS handshakes.
+      - Bound Caddy force reloads with a configurable timeout, health-check Caddy after a reload, and fail open (remove WAF Pro redirections) if Caddy is stuck, then restore them once it serves again.
+      - Watch for a Caddy that gets stuck outside a reload and recover the same way; do not treat a serving port the agent cannot reach as a hung Caddy.
+      - Create WAF Pro redirections on startup even when Caddy rotates its log as it starts.
+      - Skip the JA4H list reload when WAF3 is inactive or Caddy is not running.
+      - Use a single inotify instance for WAF3 log watchers, so the worker no longer crash-loops when inotify instances are exhausted.
+      - Fix transparent-proxy startup when the routing-table registry file is malformed, and preserve the file's ownership.
+    * IpFilter
+      - Allow the agent's loopback health probe to reach the WAF Pro serving ports.
+      - Fix whitelist usage statistics for ipsets.
+      - Update the packaged list of BitNinja API server addresses.
+    * MalwareDetection
+      - Stop the interrupted-scan crash loop: record the PHP fatal, quarantine a scan after three resumes with no progress, and reject a duplicate path.
+      - Keep at least one YARA-AST worker on single-core machines and when the file-path pull limit is 1.
+      - Cancel leftover worker timeouts so they cannot kill a replacement mid-file.
+      - Do not recycle the SA worker after a handled parse error.
+      - Add scan_worker_count so the scan worker pool size can be set independently of the batch size (0 keeps the previous automatic value), and apply scan_cpunice and scan_ionice to the scan workers.
+      - Add optional I/O-aware scan throttling (io_load_friendliness, off by default) based on PSI, iowait or disk await.
+      - Ignore the agent's own paths and paths outside the monitored trees in auditd and file collectors, and map cPanel virtfs bind-mount aliases to the canonical path so those writes are still scanned.
+      - Skip remote and pseudo filesystems, and do not recurse inotify watches into virtfs aliases or those mounts.
+      - Commit the scan-database write batch after a single-file check, so the database is no longer left locked for up to an hour.
+    * ProcessAnalysis
+      - Restart process analysis after an auditd restart so its rules and event feed are restored.
+    * CaptchaHttp
+      - Remove JA4H known-good and known-bad handling from CaptchaHttp. WAF3 edge JA4H lists are unchanged.
+    * PortHoneypot
+      - Stop the honeypot accept loop from blocking Status RPCs.
+    * CaptchaSmtp
+      - Stop the SMTP captcha accept loop from blocking Status RPCs, and cap the default-TLS handshake at 1 second.
+    * SenseWebHoneypot
+      - Stop the web honeypot accept loop from blocking Status RPCs.
+    * Packaging
+      - Keep bitninja.service standard error in /var/log/bitninja/stderr.log on systemd versions that support it.
+    -- bitninja.IO team <packaging@bitninja.io> Mon, 07 Dec 2026
+bitninja (3.17.15)
+    * Framework
+      - Run the agent and all child commands with a C locale (systemd units and command runner), so command output is parsed the same way on non-English hosts.
+      - Fix a false "Error while unserialization" warning when a crash report gets an empty response; a crash report is logged as sent only when the send actually succeeded.
+    * IpFilter
+      - Fix ipset export dropping every member on hosts where the "Members:" label is translated.
+      - Retry ipset restore after a localized "Cannot allocate memory" error.
+      - Detect iptables -w seconds support from the iptables version instead of a translated error message.
+    * AuditManager
+      - Detect auditd immutable mode and existing or missing rules independently of the system language, so file watches install on non-English hosts.
+    * MalwareDetection
+      - Fix a worker crash (memory limit) when a large file grows or is rewritten during scanning; never read more than the configured max file size.
+      - Fix a directory handle leak in the file collector.
+    * WAF3
+      - Send Alt-Svc: clear and a single Server header on HTTPS captcha responses instead of advertising HTTP/3.
+      - Harden transparent backend port detection and keep the DNAT fallback config across module restarts.
+      - Auto-install libpcre also when the dynamic-linker error is localized.
+      - Run bitninja-waf3.service with a C locale.
+      - Update the bundled transparent proxy nginx to 1.30.7 with static OpenSSL 3.5.9 (fixes the November 2026 nginx HTTP/2 CVEs).
+      - When nginx -t fails with getpwnam("bitninja-waf3"), recreate the system user and group, then retry the config test once. A failed recreate still returns false so the DNAT fallback stays in place.
+      - Send the resolved client IP as X-Real-IP in DNAT mode and warn on DNAT fallback.
+    * System
+      - Refresh an expired BitNinja GPG key during force-update even when gpg output is localized.
+      - Parse the remaining OS, Docker and Kubernetes command output in a locale-independent way.
+    * CLI
+      - Make --reinstall-license-key safe: non-zero exit code on failure, escaped and validated key, keep app_id, and restore the previous license if the agent does not come back.
+    -- bitninja.IO team <packaging@bitninja.io> Tue, 24 Dec 2026
 bitninja (3.17.14)
     * WAF3
       - Fixed HTTP 502 on all sites after the transparent proxy fell back to DNAT mode (stale Transparent WAF Pro config was re-exported after the HTTP/3 probe).
