@@ -4,7 +4,7 @@
 # Any commented lines will be ignored when generating the changelog for the package.
 bitninja (3.17.17)
     * WAF3
-      - Ship WAF3 1.1.9.
+      - Ship WAF3 1.1.10, with a Coraza patch so XML request bodies that contain HTML void element names (such as WordPress Gutenberg posts) are parsed instead of blocked, and with the rule ID and action in the interruption message and the violation log.
       - Reload Caddy less often: jitter the hourly JA4H and trusted-proxy timers, and apply pending certificate, trusted-proxy, and JA4H changes in one reload, retrying a failed reload.
       - If a loopback probe to 127.0.0.1 fails, try the other IPv4 addresses localhost resolves to, each with the same timeout.
       - Recover transparent mode when the bundled nginx is down: judge Caddy with the light probe, leave nginx running while Caddy still dials it, and put the redirection rules back only after nginx is up.
@@ -15,12 +15,19 @@ bitninja (3.17.17)
       - On a fresh EL10 host with no firewall userspace, select nftables and install it without recommended packages, so that install does not pull a new kernel.
       - Keep the nftables rules in place across a systemd restart, drop stale nft tables when this run uses iptables, and log when the configured backend and the active one disagree.
       - Stay out of the firewall while CSF is rebuilding it, coalesce iptables reloads into one run, and restore an ipset that is still in use through a temporary set and ipset swap.
+      - Do not select nftables when the installed bpftool belongs to another kernel: install linux-tools for the running kernel, or fall back to iptables.
+      - Detach the leftover cls_lists_mark classifier when leaving nftables for iptables, and replace a stale one when starting on nftables.
+      - Retry a failed eBPF policer pin twice before falling back to iptables, and stay on nftables without eBPF blocking, with an error in the log, when iptables is not usable.
+      - Record the firewall backend in the WAF3 netTables.json after detection and after a runtime fallback to iptables, so WAF3 redirections, the DataProvider commands and the CLI follow the backend in use; the CLI and helper processes no longer rewrite it or the firewall rules.
+      - With nftables and IPv6 enabled, keep IPv4 rules out of the IPv6 table, which ended in Address family not supported errors and an endless flush and replay of the IPv6 chains; also track a rule only when the firewall accepted it and match IPv6 /128 masks and bracketed ports.
+      - With nftables and IPv6 enabled, initialize the IPv4 ipsets and write their loadedSets markers, so WAF3, DosDetection, and PortHoneypot start.
     * AntiFlood
       - Report an AntiFlood greylist or blacklist action as its own BL_ANTIFLOOD incident, once per IP per list, and do not let Shogun send that incident back into AntiFlood.
     * SiteProtection
       - Install the WordPress plugin with the domain PHP binary on Plesk and with site plugins and themes skipped, and tell the CLI whether the plugin was installed, already present, or why it failed.
     * MalwareDetection
       - Reject a scan_max_file_size above 20971520 bytes in the configuration schema.
+      - Prevent orphaned file rows in the scan database: drop the cached directory IDs when a directory row is removed or the database is recreated, delete rows whose directory is gone when uploading file content, and sweep existing orphans hourly in bounded batches, so they no longer block the content upload.
     * Packaging
       - Stop BitNinja before an RPM or Debian package upgrade replaces its files, and start it again only after the package operation has finished.
       - On Debian, ignore a stale upgrade marker when the previous version is below 3.16.9, and start BitNinja again if an upgrade is aborted while it had been running.
