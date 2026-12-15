@@ -2,6 +2,17 @@
 
 # When adding an entry to the changelog, it should follow the established format.
 # Any commented lines will be ignored when generating the changelog for the package.
+bitninja (3.17.18)
+    * WAF3
+      - Keep the last good WAF3 ruleset when a download or the config payload fails: download the ruleset archive to a temporary file and replace the saved copy only after tar verifies and extracts it, re-apply the saved archive after a failed download (for example when a bitninja-waf3 package upgrade put the older packaged rules back), retry the download every minute, and reject an empty or malformed /v2/waf3/config answer instead of wiping the saved pattern directories.
+      - Include the ruleset archive hash in the Coraza fingerprint, so a new ruleset reloads Caddy.
+    * MalwareDetection
+      - Skip a malware hit, and its honeypotify step, when the file disappears before its metadata is read, instead of crashing the worker.
+    * AntiFlood
+      - Stop keeping the incident payload on AntiFlood IP records, so traffic from many distinct IPs no longer grows the AntiFlood worker memory until the records age out; greylist, blacklist and BL_ANTIFLOOD reporting are unchanged.
+      - Drop IP records that were never greylisted or blacklisted after one hour of inactivity; listed records are still kept for 5 days.
+      - Add the AntiFlood IP cache size to crash memory snapshots.
+    -- bitninja.IO team <packaging@bitninja.io> Tue, 15 Dec 2026
 bitninja (3.17.17)
     * WAF3
       - Ship WAF3 1.1.10, with a Coraza patch so XML request bodies that contain HTML void element names (such as WordPress Gutenberg posts) are parsed instead of blocked, and with the rule ID and action in the interruption message and the violation log.
