@@ -36,7 +36,7 @@ bitninja (3.17.19)
       - Refresh the BitNinja APT keyring without using deprecated apt-key, requiring a valid signed-by keyring after fallback.
     * Security
       - General security improvements and hardening across agent modules.
-    -- bitninja.IO team <packaging@bitninja.io> Wed, 23 Dec 2026
+    -- bitninja.IO team <packaging@bitninja.io> Wed, 6 Jan 2027
 bitninja (3.17.18)
     * WAF3
       - Keep the last good WAF3 ruleset when a download or the config payload fails: download the ruleset archive to a temporary file and replace the saved copy only after tar verifies and extracts it, re-apply the saved archive after a failed download (for example when a bitninja-waf3 package upgrade put the older packaged rules back), retry the download every minute, and reject an empty or malformed /v2/waf3/config answer instead of wiping the saved pattern directories.
