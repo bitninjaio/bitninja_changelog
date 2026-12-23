@@ -2,6 +2,41 @@
 
 # When adding an entry to the changelog, it should follow the established format.
 # Any commented lines will be ignored when generating the changelog for the package.
+bitninja (3.17.19)
+    * WAF3
+      - Ship WAF3 1.1.11.
+      - Reload WAF3 configuration without dropping traffic, use the light Caddy probe after reloads, refresh the port list before the post-reload port check, and reload Caddy when another path updates config.json.
+      - Pin each hostname to its best valid TLS certificate (keeping exact SANs ahead of pinned wildcards), watch certificate directories for replacements, skip unloadable key/certificate pairs, and add panel hooks.
+      - Forward the client source port to the backend in the BN-Client-Port header when send_bn_client_port is enabled, without logging it in the WAF3 access log.
+      - Support JA4H + CIDR (v2) list sync and validation.
+    * IpFilter
+      - Ship Policier 1.0.6.
+      - Remove keepNftablesOnRestart and ServiceRestartDetector, port CSF reload, lock-wait, and disabled-CSF fixes (keeping intact ipsets on CSF iptables reloads), and prefetch Heimdall ipset caches in parallel on startup.
+      - Size both nftables eBPF hash and LPM maps from host vs. CIDR entry counts in _NET sets, with a fast path for ipset add lines.
+      - Automatically raise greylist ipset maxelem when restoring would overflow the hash, preserving the file format and using fast gzip compression.
+      - Add timeouts to streamed ipset and config downloads, keeping config downloads atomic.
+      - Run the agent's firewall package installs in a separate systemd scope.
+    * MalwareDetection
+      - Prevent AiScan unknown-file uploader OOM by streaming unknown-file uploads instead of compressing whole files in memory, bounding in-flight scan content by a dynamically computed byte budget instead of file count, and dropping uploads that cannot fit.
+      - Read only the first bytes of downloaded malware database files during XML checks instead of loading entire files into memory, and atomically replace downloaded files while failing on write errors.
+      - Stop deleting a healthy filesystem.db on non-corruption SQLite errors (such as a full disk or a failed VACUUM), free space before recreating, and avoid opening a corrupt database during size-limit backoff.
+    * ProcessAnalysis
+      - Ship Process Analysis 1.1.2.
+      - Add the is_enabled_ebpf configuration key to the ProcessAnalysis config schema and defaults.
+    * Captcha & AntiFlood
+      - Remove the dead captcha newMistake path and reset the AntiFlood counter when an IP is removed from the greylist (including after a successful captcha solve).
+    * SenseWebHoneypot
+      - Keep the example web honeypot file quiet on PHP 8 when connect fails.
+    * Shogun
+      - Fix WorkerShogun incident batch memory growth during heavy incident sending, and requeue incident batches when sendToApi throws synchronously.
+    * System
+      - Ship Reliable Auto-Update (RAU) 1.1.4.
+      - Prevent ev.so segfaults when modules start while bitninja-mq Redis is still loading, fail Redis readiness immediately on AUTH errors, and cancel inherited child timers before swapping the event loop.
+      - Retry license login, acquire, and activate calls with error classification, restart bitninja.service on failure, and have pingApi exit only on a rejected license while retrying other errors.
+      - Refresh the BitNinja APT keyring without using deprecated apt-key, requiring a valid signed-by keyring after fallback.
+    * Security
+      - General security improvements and hardening across agent modules.
+    -- bitninja.IO team <packaging@bitninja.io> Wed, 23 Dec 2026
 bitninja (3.17.18)
     * WAF3
       - Keep the last good WAF3 ruleset when a download or the config payload fails: download the ruleset archive to a temporary file and replace the saved copy only after tar verifies and extracts it, re-apply the saved archive after a failed download (for example when a bitninja-waf3 package upgrade put the older packaged rules back), retry the download every minute, and reject an empty or malformed /v2/waf3/config answer instead of wiping the saved pattern directories.
