@@ -16,6 +16,7 @@ bitninja (3.17.19)
       - Automatically raise greylist ipset maxelem when restoring would overflow the hash, preserving the file format and using fast gzip compression.
       - Add timeouts to streamed ipset and config downloads, keeping config downloads atomic.
       - Run the agent's firewall package installs in a separate systemd scope.
+      - Prepare the downloaded Heimdall list file before creating an IpFilter set, reusing a cache younger than 5 minutes and otherwise downloading it first, so the set is created at the size of that list.
     * MalwareDetection
       - Prevent AiScan unknown-file uploader OOM by streaming unknown-file uploads instead of compressing whole files in memory, bounding in-flight scan content by a dynamically computed byte budget instead of file count, and dropping uploads that cannot fit.
       - Read only the first bytes of downloaded malware database files during XML checks instead of loading entire files into memory, and atomically replace downloaded files while failing on write errors.
@@ -24,7 +25,7 @@ bitninja (3.17.19)
       - Ship Process Analysis 1.1.2.
       - Add the is_enabled_ebpf configuration key to the ProcessAnalysis config schema and defaults.
     * Captcha & AntiFlood
-      - Remove the dead captcha newMistake path and reset the AntiFlood counter when an IP is removed from the greylist (including after a successful captcha solve).
+      - Remove the dead captcha newMistake path and reset the AntiFlood counter when an incident releases the IP, including a successful captcha solve and an operator or user whitelist.
     * SenseWebHoneypot
       - Keep the example web honeypot file quiet on PHP 8 when connect fails.
     * Shogun
@@ -34,6 +35,8 @@ bitninja (3.17.19)
       - Prevent ev.so segfaults when modules start while bitninja-mq Redis is still loading, fail Redis readiness immediately on AUTH errors, and cancel inherited child timers before swapping the event loop.
       - Retry license login, acquire, and activate calls with error classification, restart bitninja.service on failure, and have pingApi exit only on a rejected license while retrying other errors.
       - Refresh the BitNinja APT keyring without using deprecated apt-key, requiring a valid signed-by keyring after fallback.
+      - Wait up to 60 seconds for the APT lists lock before updating package lists when installing companion packages such as WAF3.
+      - Keep already acknowledged framework queue messages from being replayed when the Redis connection is recreated, so a module restart is not run more than once.
     * Security
       - General security improvements and hardening across agent modules.
     -- bitninja.IO team <packaging@bitninja.io> Wed, 6 Jan 2027
